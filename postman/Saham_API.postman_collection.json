@@ -1,0 +1,726 @@
+{
+  "info": {
+    "name": "Saham API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "Info",
+      "item": [
+        {
+          "name": "Root",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Status 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Pesan sambutan benar\", () => { pm.expect(j.message).to.include('Saham'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saham - Baca",
+      "item": [
+        {
+          "name": "Daftar saham",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Status 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Berisi 20 data per halaman\", () => { pm.expect(j.data.length).to.eql(20); });",
+                  "pm.test(\"Total 829 saham\", () => { pm.expect(j.total).to.eql(829); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/saham",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "saham"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Daftar dengan filter",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Status 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Maksimal 5 data per halaman\", () => { pm.expect(j.data.length).to.be.at.most(5); });",
+                  "pm.test(\"Semua sektor Financials\", () => { j.data.forEach(s=>pm.expect(s.sektor).to.eql('Financials')); });",
+                  "pm.test(\"Semua harga antara 1000 dan 5000\", () => { j.data.forEach(s=>pm.expect(s.harga_terakhir).to.be.within(1000,5000)); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/saham?sektor=Financials&min_harga=1000&max_harga=5000&per_page=5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "saham"
+              ],
+              "query": [
+                {
+                  "key": "sektor",
+                  "value": "Financials"
+                },
+                {
+                  "key": "min_harga",
+                  "value": "1000"
+                },
+                {
+                  "key": "max_harga",
+                  "value": "5000"
+                },
+                {
+                  "key": "per_page",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail saham",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Status 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Kode sesuai\", () => { pm.expect(j.kode).to.eql('BBCA'); });",
+                  "pm.test(\"Nama memuat Bank Central Asia\", () => { pm.expect(j.nama).to.include('Bank Central Asia'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/saham/BBCA",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "saham",
+                "BBCA"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Detail tidak ada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Status 404\", () => { pm.response.to.have.status(404); });",
+                  "pm.test(\"Pesan tidak ditemukan\", () => { pm.expect(j.detail).to.include('tidak ditemukan'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/saham/XXXX",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "saham",
+                "XXXX"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cari nama",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Status 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Ada hasil\", () => { pm.expect(j.data.length).to.be.above(0); });",
+                  "pm.test(\"Semua hasil memuat kata kunci\", () => { j.data.forEach(s=>pm.expect((s.nama+s.kode).toLowerCase()).to.include('bank')); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/saham/cari?q=bank",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "saham",
+                "cari"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "bank"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cari tanpa q",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Status 422\", () => { pm.response.to.have.status(422); });",
+                  "pm.test(\"Ada pesan error untuk q\", () => { pm.expect(j.errors).to.have.property('q'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/saham/cari",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "saham",
+                "cari"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Saham teratas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Status 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Berisi 5 saham\", () => { pm.expect(j.data.length).to.eql(5); });",
+                  "pm.test(\"Urut dari kapitalisasi terbesar\", () => { for(let i=1;i<j.data.length;i++){pm.expect(j.data[i-1].kapitalisasi_pasar).to.be.at.least(j.data[i].kapitalisasi_pasar);} });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/saham/teratas?limit=5",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "saham",
+                "teratas"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "5"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Saham - Tulis",
+      "item": [
+        {
+          "name": "Tambah saham",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Status 201\", () => { pm.response.to.have.status(201); });",
+                  "pm.test(\"Kode diubah menjadi huruf besar\", () => { pm.expect(j.kode).to.eql('ZZZZ'); });",
+                  "pm.test(\"kapitalisasi_pasar dihitung otomatis (jumlah x harga)\", () => { pm.expect(Number(j.kapitalisasi_pasar)).to.eql(500000000); });",
+                  "pm.test(\"tahun_pencatatan diambil dari tanggal\", () => { pm.expect(j.tahun_pencatatan).to.eql(2024); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/saham",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "saham"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode\": \"zzzz\",\n  \"nama\": \"Contoh Uji Tbk.\",\n  \"sektor\": \"Technology\",\n  \"papan_pencatatan\": \"Pengembangan\",\n  \"jumlah_saham\": 1000000,\n  \"harga_terakhir\": 500,\n  \"tanggal_pencatatan\": \"2024-01-15\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Tambah saham gagal validasi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Status 422\", () => { pm.response.to.have.status(422); });",
+                  "pm.test(\"Error mengandung nama, sektor, papan, dan jumlah_saham\", () => { pm.expect(j.errors).to.include.all.keys('nama','sektor','papan_pencatatan','jumlah_saham'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/saham",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "saham"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kode\": \"ZZ\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ubah saham",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Status 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Harga berubah jadi 600\", () => { pm.expect(j.harga_terakhir).to.eql(600); });",
+                  "pm.test(\"kapitalisasi_pasar dihitung ulang\", () => { pm.expect(Number(j.kapitalisasi_pasar)).to.eql(600000000); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/saham/ZZZZ",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "saham",
+                "ZZZZ"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"harga_terakhir\": 600\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ubah saham gagal validasi",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Status 422\", () => { pm.response.to.have.status(422); });",
+                  "pm.test(\"Error pada harga_terakhir\", () => { pm.expect(j.errors).to.have.property('harga_terakhir'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/saham/ZZZZ",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "saham",
+                "ZZZZ"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"harga_terakhir\": -5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Ubah saham tidak ada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Status 404\", () => { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/saham/XXXX",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "saham",
+                "XXXX"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"harga_terakhir\": 100\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Hapus saham",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Status 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Pesan berhasil dihapus\", () => { pm.expect(j.detail).to.include('berhasil dihapus'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/saham/ZZZZ",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "saham",
+                "ZZZZ"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Hapus saham tidak ada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Status 404\", () => { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/saham/XXXX",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "saham",
+                "XXXX"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Statistik",
+      "item": [
+        {
+          "name": "Statistik sektor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Status 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Ada 11 sektor\", () => { pm.expect(j.data.length).to.eql(11); });",
+                  "pm.test(\"Setiap sektor punya total_saham dan rata_harga\", () => { j.data.forEach(s=>{pm.expect(s).to.have.property('total_saham');pm.expect(s).to.have.property('rata_harga');}); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/statistik/sektor",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "statistik",
+                "sektor"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Statistik tahun",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = pm.response.json();",
+                  "pm.test(\"Status 200\", () => { pm.response.to.have.status(200); });",
+                  "pm.test(\"Lebih dari 20 tahun\", () => { pm.expect(j.data.length).to.be.above(20); });",
+                  "pm.test(\"Berisi tahun dan total saham\", () => { pm.expect(j.data[0]).to.have.all.keys('tahun_pencatatan','total_saham','rata_harga'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/statistik/tahun",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "statistik",
+                "tahun"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
